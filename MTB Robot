@@ -1,0 +1,225 @@
+from coppeliasim_zmqremoteapi_client import RemoteAPIClient
+import keyboard
+import time
+import math
+
+print("Connecting...")
+
+# ==========================================
+# CONNECT
+# ==========================================
+
+client = RemoteAPIClient()
+sim = client.getObject('sim')
+
+sim.startSimulation()
+
+print("Connected!")
+
+# ==========================================
+# AMBIL AXIS
+# ==========================================
+
+objects = sim.getObjectsInTree(sim.handle_scene)
+
+axes = []
+
+for obj in objects:
+
+    try:
+
+        if sim.getObjectAlias(obj) == 'axis':
+
+            axes.append(obj)
+
+    except:
+        pass
+
+# joint
+joint1 = axes[0]
+joint2 = axes[1]
+joint3 = axes[2]
+
+# ==========================================
+# SUCTION PAD
+# ==========================================
+
+suctionPad = sim.getObject('/suctionPad')
+
+# ==========================================
+# ANGLE
+# ==========================================
+
+a1 = 0
+a2 = 0
+a3 = 0
+
+# ==========================================
+# FUNCTION UPDATE
+# ==========================================
+
+def update():
+
+    sim.setJointTargetPosition(joint1, math.radians(a1))
+    sim.setJointTargetPosition(joint2, math.radians(a2))
+    sim.setJointTargetPosition(joint3, math.radians(a3))
+
+# ==========================================
+# MAGNET ON/OFF
+# ==========================================
+
+magnet = False
+
+def magnetOn():
+
+    global magnet
+
+    sim.setInt32Signal('suctionPad_active', 1)
+
+    magnet = True
+
+    print("MAGNET ON")
+
+def magnetOff():
+
+    global magnet
+
+    sim.setInt32Signal('suctionPad_active', 0)
+
+    magnet = False
+
+    print("MAGNET OFF")
+
+# ==========================================
+# CONTROL INFO
+# ==========================================
+
+print("""
+=================================
+MTB ROBOT CONTROL
+=================================
+
+W/S = Joint 1
+A/D = Joint 2
+Q/E = Joint 3
+
+M = Magnet ON
+N = Magnet OFF
+
+SPACE = Reset
+ESC = Exit
+
+=================================
+""")
+
+# ==========================================
+# LOOP
+# ==========================================
+
+while True:
+
+    # --------------------------------------
+    # JOINT 1
+    # --------------------------------------
+
+    if keyboard.is_pressed('w'):
+        a1 += 2
+
+    elif keyboard.is_pressed('s'):
+        a1 -= 2
+
+    # --------------------------------------
+    # JOINT 2
+    # --------------------------------------
+
+    elif keyboard.is_pressed('a'):
+        a2 += 2
+
+    elif keyboard.is_pressed('d'):
+        a2 -= 2
+
+    # --------------------------------------
+    # JOINT 3
+    # --------------------------------------
+
+    elif keyboard.is_pressed('q'):
+        a3 += 2
+
+    elif keyboard.is_pressed('e'):
+        a3 -= 2
+
+    # --------------------------------------
+    # MAGNET ON
+    # --------------------------------------
+
+    elif keyboard.is_pressed('m'):
+
+        magnetOn()
+
+    # --------------------------------------
+    # MAGNET OFF
+    # --------------------------------------
+
+    elif keyboard.is_pressed('n'):
+
+        magnetOff()
+
+    # --------------------------------------
+    # RESET
+    # --------------------------------------
+
+    elif keyboard.is_pressed('space'):
+
+        a1 = 0
+        a2 = 0
+        a3 = 0
+
+        print("RESET")
+
+    # --------------------------------------
+    # EXIT
+    # --------------------------------------
+
+    elif keyboard.is_pressed('esc'):
+
+        break
+
+    # update
+    update()
+
+    time.sleep(0.05)
+
+# ==========================================
+# STOP
+# ==========================================
+
+sim.stopSimulation()
+
+print("Program selesai")
+# ==========================================
+# MAGNET ON
+# ==========================================
+
+def magnetOn():
+
+    global attached
+
+    sim.setObjectParent(box, suction, True)
+
+    attached = True
+
+    print("BOX DIAMBIL")
+
+# ==========================================
+# MAGNET OFF
+# ==========================================
+
+def magnetOff():
+
+    global attached
+
+    sim.setObjectParent(box, -1, True)
+
+    attached = False
+
+    print("BOX DILEPAS")
